@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArogyamSutra – Guided Yog Experience</title>
+  <link rel="stylesheet" href="./style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ═══ MUSIC PLAYER ════════════════════════════════════════════════════════ -->
+  <div id="music-player" class="music-player hidden">
+    <div class="music-inner">
+      <span class="music-label">🎵 Background Music</span>
+      <button id="music-toggle" class="music-btn" onclick="toggleMusic()">▶ Play</button>
+      <div class="volume-wrap">
+        <span>🔊</span>
+        <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.5" oninput="setVolume(this.value)" />
+      </div>
+    </div>
+    <audio id="bg-music" src="./yog.mp3" loop></audio>
+  </div>
+
+  <!-- ═══ HOMEPAGE ════════════════════════════════════════════════════════════ -->
+  <div id="page-home" class="page active">
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-content">
+        <p class="hero-eyebrow">✦ Begin Your Journey ✦</p>
+        <h1 class="hero-title">ArogyamSutra</h1>
+        <p class="hero-subtitle">Guided Yog Experience</p>
+        <p class="hero-desc">52 asanas. One sacred flow. Breathe, move, transform.</p>
+        <button class="btn-primary" onclick="startGuidedSession()">
+          <span>Start Full Session</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+      <div class="hero-scroll-hint">↓ Explore Asanas</div>
+    </section>
+
+    <!-- Resume Card -->
+    <div id="resume-section" class="resume-section hidden">
+      <div class="container">
+        <div class="resume-card glass-card">
+          <div class="resume-left">
+            <span class="resume-icon">🔖</span>
+            <div>
+              <p class="resume-label">Continue where you left off</p>
+              <h3 id="resume-asana-name" class="resume-name">—</h3>
+              <p id="resume-progress-text" class="resume-progress-text"></p>
+            </div>
+          </div>
+          <div class="resume-actions">
+            <button class="btn-primary btn-sm" onclick="continueSession()">Continue Session</button>
+            <button class="btn-ghost btn-sm" onclick="confirmRestart()">Restart</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Asana Grid -->
+    <section class="asana-section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">All 52 Asanas</h2>
+          <p class="section-sub">Click any asana to practice independently</p>
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-bar" id="filter-bar"></div>
+
+        <!-- Grid -->
+        <div class="asana-grid" id="asana-grid"></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>🌿 Arogya Sutra &nbsp;·&nbsp; Practice with awareness &nbsp;·&nbsp; <span id="total-count"></span> Asanas</p>
+    </footer>
+  </div>
+
+  <!-- ═══ ASANA VIEW PAGE ═════════════════════════════════════════════════════ -->
+  <div id="page-asana" class="page">
+
+    <!-- Top Bar -->
+    <div class="asana-topbar">
+      <button class="back-btn" onclick="goHome()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Back
+      </button>
+      <div id="mode-badge" class="mode-badge">Guided Mode</div>
+      <div class="music-mini">
+        <button onclick="toggleMusic()" id="mini-music-btn" class="mini-music-btn">🎵</button>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar-wrap" id="progress-bar-wrap">
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="progress-bar-fill"></div>
+      </div>
+      <span id="progress-label" class="progress-label">Step 1 / 52</span>
+    </div>
+
+    <!-- Main Content -->
+    <div class="asana-main">
+
+      <!-- LEFT: Image & Timer -->
+      <div class="asana-left">
+        <div class="asana-image-wrap glass-card">
+          <div class="asana-image-placeholder" id="asana-img-placeholder">
+            <div class="asana-silhouette" id="asana-silhouette">🧘</div>
+            <p class="asana-img-name" id="asana-img-name">Asana</p>
+          </div>
+        </div>
+
+        <!-- Timer -->
+        <div class="timer-card glass-card" id="timer-card">
+          <div class="timer-ring-wrap">
+            <svg class="timer-ring" viewBox="0 0 120 120">
+              <circle class="timer-ring-bg" cx="60" cy="60" r="52"/>
+              <circle class="timer-ring-progress" id="timer-ring-progress" cx="60" cy="60" r="52"/>
+            </svg>
+            <div class="timer-center">
+              <span id="timer-display" class="timer-display">00:00</span>
+              <span class="timer-unit">remaining</span>
+            </div>
+          </div>
+          <div class="timer-controls">
+            <button class="timer-btn" id="timer-start-btn" onclick="startTimer()">▶ Start</button>
+            <button class="timer-btn timer-btn-secondary" onclick="resetTimer()">↺ Reset</button>
+          </div>
+        </div>
+
+        <!-- Part Tag -->
+        <div class="part-tag glass-card" id="part-tag">
+          <span id="part-icon">🌿</span>
+          <span id="part-name">Part Name</span>
+        </div>
+      </div>
+
+      <!-- RIGHT: Info -->
+      <div class="asana-right">
+        <div class="asana-header-info">
+          <div class="asana-meta-top">
+            <span class="difficulty-badge" id="difficulty-badge">Beginner</span>
+            <span class="category-tag" id="category-tag">Category</span>
+          </div>
+          <h1 class="asana-name-large" id="asana-name-large">Asana Name</h1>
+          <p class="asana-english-name" id="asana-english-name">English Name</p>
+        </div>
+
+        <div class="asana-content-scroll">
+
+          <!-- Steps -->
+          <div class="info-block">
+            <h3 class="info-block-title">
+              <span class="info-icon">🪜</span> Steps
+            </h3>
+            <ol class="steps-list" id="steps-list"></ol>
+          </div>
+
+          <!-- Breathing -->
+          <div class="info-block">
+            <h3 class="info-block-title">
+              <span class="info-icon">🌬️</span> Breathing
+            </h3>
+            <ul class="info-list breathing-list" id="breathing-list"></ul>
+          </div>
+
+          <!-- Avoid -->
+          <div class="info-block">
+            <h3 class="info-block-title">
+              <span class="info-icon">❌</span> What to Avoid
+            </h3>
+            <ul class="info-list avoid-list" id="avoid-list"></ul>
+          </div>
+
+          <!-- Benefits -->
+          <div class="info-block">
+            <h3 class="info-block-title">
+              <span class="info-icon">🌟</span> Benefits
+            </h3>
+            <ul class="info-list benefits-list" id="benefits-list"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="asana-nav">
+      <button class="nav-btn nav-prev" id="btn-prev" onclick="prevAsana()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Previous
+      </button>
+
+      <div class="nav-center">
+        <div class="dot-nav" id="dot-nav"></div>
+        <button class="btn-from-here" id="btn-from-here" onclick="startFromHere()" style="display:none">
+          Start Guided Session from Here
+        </button>
+      </div>
+
+      <button class="nav-btn nav-next" id="btn-next" onclick="nextAsana()">
+        Next
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ═══ CONFIRM RESTART MODAL ═══════════════════════════════════════════════ -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal glass-card">
+      <h3>Restart Session?</h3>
+      <p>Your saved progress will be lost. You'll start again from Sukhasana.</p>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="restartSession()">Yes, Restart</button>
+        <button class="btn-ghost" onclick="closeModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SESSION COMPLETE MODAL ══════════════════════════════════════════════ -->
+  <div id="modal-complete" class="modal-overlay hidden">
+    <div class="modal modal-complete glass-card">
+      <div class="complete-anim">🙏</div>
+      <h3>Session Complete!</h3>
+      <p>You have completed all 52 asanas of the Arogya Sutra. Namaste.</p>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="restartSession()">Practice Again</button>
+        <button class="btn-ghost" onclick="closeCompleteModal()">Return Home</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./Data.js"></script>
+  <script src="./script.js"></script>
+</body>
+</html>
